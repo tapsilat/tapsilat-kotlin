@@ -206,6 +206,8 @@ if (outcome.status == ElementsSession.STATUS_SUCCEEDED) {
 
 A `pay` session needs `orderReferenceId`. A `tokenize` session saves a card for `userId`, with `mode` set to `ElementsSession.MODE_SECURE` (3D Secure), `MODE_HALF_SECURE` or `MODE_NON_SECURE`. `cancelElementsSession(id)` cancels a session that is still waiting for a card; a session that is confirming or has completed comes back unchanged.
 
+To pay with a saved card, set `cardId` on a `pay` session to a saved card of the order's customer. The card sheet then shows that card and asks only for its CVC. `cardId` cannot be combined with `saveCard = true`. On success `card.id` is that card, and `card.expMonth` and `card.expYear` are 0. If the card was deleted after the session was created, the session is `failed` with `lastError.code` `card_unavailable` and nothing was charged.
+
 Only `createElementsSession` returns the client secret. `ElementsSessionWithSecret.toString()` prints it as `[redacted]`, and JSON serialization keeps it, so you can still send it to the app. Status, purpose and card brand are plain strings, with the known values as `ElementsSession.STATUS_*`, `PURPOSE_*` and `ElementsCardSummary.BRAND_*`, so a value added later still decodes. Elements errors carry a stable `code` (for example `elements_not_enabled`, `session_not_found`) and `retryable` on `ApiError`.
 
 ### Webhooks

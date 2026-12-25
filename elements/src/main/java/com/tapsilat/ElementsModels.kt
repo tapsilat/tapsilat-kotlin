@@ -20,9 +20,17 @@ data class ElementsSessionCreateRequest(
     val mode: Int? = null,
     /** Lets the buyer save the card on a [ElementsSession.PURPOSE_PAY] session. */
     val saveCard: Boolean? = null,
+    /**
+     * A saved card of the order's customer, for a [ElementsSession.PURPOSE_PAY] session: the card sheet shows
+     * that card and asks only for its CVC. Cannot be combined with [saveCard] set to true.
+     */
+    val cardId: String? = null,
 )
 
-/** The card a session used. [brand] is one of the BRAND_* values, or a brand this SDK does not know yet. */
+/**
+ * The card a session used. [brand] is one of the BRAND_* values, or a brand this SDK does not know yet.
+ * For a session created with a `cardId`, [id] is that card and [expMonth] and [expYear] are 0.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class ElementsCardSummary(
     val id: String? = null,
@@ -42,7 +50,11 @@ data class ElementsCardSummary(
     }
 }
 
-/** Why a session's last attempt failed, for example `card_declined`. A value the session carries, not an exception. */
+/**
+ * Why a session's last attempt failed, for example `card_declined`. A value the session carries, not an exception.
+ * `card_unavailable` means the saved card was deleted after the session was created: nothing was charged and
+ * the session is `failed`.
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class ElementsErrorDetail(
     val code: String? = null,

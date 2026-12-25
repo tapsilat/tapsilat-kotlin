@@ -99,6 +99,19 @@ class ElementsServiceTest {
     }
 
     @Test
+    fun `createElementsSession sends card_id only when it is set`() {
+        val request = ElementsSessionCreateRequest(purpose = ElementsSession.PURPOSE_PAY, orderReferenceId = "order-ref-1")
+
+        respond("""{"id":"es_test_1","client_secret":"es_test_1_secret_x"}""")
+        api.createElementsSession(request.copy(cardId = "card-1"))
+        assertEquals(mapOf("purpose" to "pay", "order_reference_id" to "order-ref-1", "card_id" to "card-1"), next().jsonBody())
+
+        respond("""{"id":"es_test_1","client_secret":"es_test_1_secret_x"}""")
+        api.createElementsSession(request)
+        assertEquals(mapOf("purpose" to "pay", "order_reference_id" to "order-ref-1"), next().jsonBody())
+    }
+
+    @Test
     fun `createElementsSession sends the tokenize fields`() {
         respond("""{"id":"es_test_1","purpose":"tokenize","status":"requires_payment_method","user_id":"user_123","client_secret":"es_test_1_secret_x"}""")
 
